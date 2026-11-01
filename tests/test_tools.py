@@ -345,6 +345,41 @@ async def test_calcular_prazo_sem_movimentacoes() -> None:
     assert "aviso" in resultado
 
 
+@pytest.mark.asyncio
+async def test_calcular_prazo_ultima_movimentacao_sem_data() -> None:
+    """Data ausente nao pode gerar prazo a partir da data atual ou de movimento antigo."""
+    from mcp_juridico_brasil.prazo.tools import calcular_proximo_prazo
+
+    processo = _processo_mock()
+    processo.movimentacoes.insert(0, Movimentacao(nome="Sem data"))
+    with patch(
+        "mcp_juridico_brasil.prazo.tools._provider.buscar_processo",
+        new_callable=AsyncMock,
+        return_value=processo,
+    ):
+        resultado = await calcular_proximo_prazo(NUMERO_VALIDO, TRIBUNAL)
+
+    assert resultado["prazo_estimado"] is None
+    assert "data válida" in str(resultado["motivo"])
+    assert "data_final_iso" not in resultado
+
+
+@pytest.mark.asyncio
+async def test_calcular_prazo_data_explicita_com_movimento_sem_data() -> None:
+    """Data informada pelo usuario continua permitindo o calculo sem consulta ao provider."""
+    from mcp_juridico_brasil.prazo.tools import calcular_proximo_prazo
+
+    with patch(
+        "mcp_juridico_brasil.prazo.tools._provider.buscar_processo", new_callable=AsyncMock
+    ) as buscar:
+        resultado = await calcular_proximo_prazo(
+            NUMERO_VALIDO, TRIBUNAL, data_intimacao_iso="2024-01-10"
+        )
+
+    buscar.assert_not_awaited()
+    assert resultado["data_intimacao_iso"] == "2024-01-10"
+
+
 # ---------------------------------------------------------------------------
 # Testes: listar_tribunais (inline no server)
 # ---------------------------------------------------------------------------

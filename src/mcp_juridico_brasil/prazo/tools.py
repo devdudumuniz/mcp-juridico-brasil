@@ -126,15 +126,20 @@ async def calcular_proximo_prazo(
         processo = await _provider.buscar_processo(numero_normalizado, tribunal)
         ultima_mov = processo.movimentacoes[0] if processo.movimentacoes else None
 
-        if not ultima_mov:
+        if not ultima_mov or ultima_mov.data_hora is None:
+            motivo = (
+                "Nenhuma movimentação disponível no DataJud para calcular prazo."
+                if ultima_mov is None
+                else "A última movimentação do DataJud não possui data válida para calcular prazo."
+            )
             return {
                 "numero_processo": numero_normalizado,
                 "tribunal": tribunal,
                 "prazo_estimado": None,
-                "motivo": "Nenhuma movimentação disponível no DataJud para calcular prazo.",
+                "motivo": motivo,
                 "aviso": (
                     "AVISO: Não foi possível calcular o prazo pois o processo não "
-                    "possui movimentações registradas no DataJud. Verifique o portal "
+                    "possui uma última movimentação com data válida no DataJud. Verifique o portal "
                     "do tribunal ou forneça data_intimacao_iso manualmente."
                 ),
             }

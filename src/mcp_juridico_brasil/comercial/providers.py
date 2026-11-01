@@ -267,17 +267,12 @@ class JuditProvider(ProcessoProvider):
         data_raw = data.get("data_hora", data.get("dataHora", data.get("data", "")))
         dt = _iso_ou_none(str(data_raw))
         if dt is None:
-            # ATENCAO: data_hora ausente ou malformada. Usamos datetime.now como
-            # placeholder para satisfazer o schema nao-nullable, mas esse valor e
-            # INCORRETO para calculo de prazos. Logar como erro para visibilidade.
-            # TODO: quando Movimentacao.data_hora aceitar Optional[datetime], retornar None.
             logger.error(
-                "movimentacao_data_invalida_usando_now",
+                "movimentacao_data_invalida",
                 provider="judit",
                 codigo=data.get("codigo"),
                 data_raw=str(data_raw)[:80],
             )
-            dt = datetime.now(tz=timezone.utc)
         return Movimentacao(
             codigo=data.get("codigo"),
             nome=str(data.get("nome", data.get("descricao", ""))),
@@ -462,17 +457,12 @@ class EscavadorProvider(ProcessoProvider):
         data_raw = data.get("data", data.get("data_hora", ""))
         dt = _iso_ou_none(str(data_raw))
         if dt is None:
-            # ATENCAO: data_hora ausente ou malformada. Usamos datetime.now como
-            # placeholder para satisfazer o schema nao-nullable, mas esse valor e
-            # INCORRETO para calculo de prazos. Logar como erro para visibilidade.
-            # TODO: quando Movimentacao.data_hora aceitar Optional[datetime], retornar None.
             logger.error(
-                "movimentacao_data_invalida_usando_now",
+                "movimentacao_data_invalida",
                 provider="escavador",
                 codigo=data.get("codigo_tpu"),
                 data_raw=str(data_raw)[:80],
             )
-            dt = datetime.now(tz=timezone.utc)
         return Movimentacao(
             codigo=data.get("codigo_tpu"),
             nome=str(data.get("tipo", data.get("nome", ""))),
@@ -649,17 +639,12 @@ class TrackJudProvider(ProcessoProvider):
         data_raw = data.get("data_hora", data.get("data", ""))
         dt = _iso_ou_none(str(data_raw))
         if dt is None:
-            # ATENCAO: data_hora ausente ou malformada. Usamos datetime.now como
-            # placeholder para satisfazer o schema nao-nullable, mas esse valor e
-            # INCORRETO para calculo de prazos. Logar como erro para visibilidade.
-            # TODO: quando Movimentacao.data_hora aceitar Optional[datetime], retornar None.
             logger.error(
-                "movimentacao_data_invalida_usando_now",
+                "movimentacao_data_invalida",
                 provider="trackjud",
                 codigo=data.get("codigo"),
                 data_raw=str(data_raw)[:80],
             )
-            dt = datetime.now(tz=timezone.utc)
         return Movimentacao(
             codigo=data.get("codigo"),
             nome=str(data.get("nome", data.get("descricao", ""))),

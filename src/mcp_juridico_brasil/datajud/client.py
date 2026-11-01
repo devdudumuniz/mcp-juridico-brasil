@@ -137,13 +137,21 @@ class DataJudClient:
         partes_raw = src.get("partes", [])
         movs_raw = src.get("movimentos", [])
 
-        def parse_dt(value: str | None) -> datetime | None:
-            if not value:
+        def parse_dt(value: Any) -> datetime | None:
+            if not isinstance(value, str) or not value:
                 return None
             try:
                 return datetime.fromisoformat(value.replace("Z", "+00:00"))
             except ValueError:
                 return None
+
+        def movement_sort_key(movement: dict[str, Any]) -> tuple[bool, datetime]:
+            parsed = parse_dt(movement.get("dataHora"))
+            if parsed is None:
+                return (False, datetime.min.replace(tzinfo=timezone.utc))
+            if parsed.tzinfo is None:
+                return (True, parsed.replace(tzinfo=timezone.utc))
+            return (True, parsed.astimezone(timezone.utc))
 
         return Processo(
             numero_processo=numero,
@@ -181,11 +189,10 @@ class DataJudClient:
                 Movimentacao(
                     codigo=m.get("codigo"),
                     nome=m.get("nome", ""),
-                    data_hora=parse_dt(m.get("dataHora"))
-                    or datetime.min.replace(tzinfo=timezone.utc),
+                    data_hora=parse_dt(m.get("dataHora")),
                     complementos=m.get("complementosTabelados", []),
                 )
-                for m in sorted(movs_raw, key=lambda x: x.get("dataHora", ""), reverse=True)
+                for m in sorted(movs_raw, key=movement_sort_key, reverse=True)
             ],
             formato=src.get("formato", {}).get("nome") if src.get("formato") else None,
             sistema=src.get("sistema", {}).get("nome") if src.get("sistema") else None,

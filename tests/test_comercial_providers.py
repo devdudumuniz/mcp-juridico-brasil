@@ -621,11 +621,11 @@ class TestTrackJudProviderVerificarAtualizacao:
 
 
 class TestParseMovimentacaoDataAusente:
-    """Regressao MEDIUM-2: movimentacao sem data usa datetime.now() com warning."""
+    """Movimentacao sem data confiavel preserva None."""
 
     @pytest.mark.asyncio
-    async def test_judit_movimentacao_sem_data_usa_fallback(self) -> None:
-        """Movimentacao Judit sem data deve usar datetime.now() e emitir warning."""
+    async def test_judit_movimentacao_sem_data_retorna_none(self) -> None:
+        """Movimentacao Judit sem data nao deve inventar um instante."""
         payload = _payload_processo()
         # Substituir data por campo ausente
         payload["movimentacoes"] = [{"codigo": 99, "nome": "Sem Data"}]
@@ -634,13 +634,13 @@ class TestParseMovimentacaoDataAusente:
             provider = JuditProvider(api_key=API_KEY)
             processo = await provider.buscar_processo(NUMERO, TRIBUNAL)
 
-        # Deve ter retornado sem lancar excecao; a movimentacao tem data definida
+        # O item permanece visivel, mas sem data inventada.
         assert len(processo.movimentacoes) == 1
-        assert processo.movimentacoes[0].data_hora is not None
+        assert processo.movimentacoes[0].data_hora is None
 
     @pytest.mark.asyncio
-    async def test_escavador_movimentacao_sem_data_usa_fallback(self) -> None:
-        """Movimentacao Escavador sem data deve usar datetime.now() sem lancar excecao."""
+    async def test_escavador_movimentacao_sem_data_retorna_none(self) -> None:
+        """Movimentacao Escavador sem data permanece sem data."""
         payload = {"items": [{**_payload_processo(), "movimentacoes": [{"tipo": "Audiencia"}]}]}
         with respx.mock:
             respx.get(ESCAVADOR_URL).mock(return_value=Response(200, json=payload))
@@ -648,11 +648,11 @@ class TestParseMovimentacaoDataAusente:
             processo = await provider.buscar_processo(NUMERO, TRIBUNAL)
 
         assert len(processo.movimentacoes) == 1
-        assert processo.movimentacoes[0].data_hora is not None
+        assert processo.movimentacoes[0].data_hora is None
 
     @pytest.mark.asyncio
-    async def test_trackjud_movimentacao_sem_data_usa_fallback(self) -> None:
-        """Movimentacao TrackJud sem data deve usar datetime.now() sem lancar excecao."""
+    async def test_trackjud_movimentacao_sem_data_retorna_none(self) -> None:
+        """Movimentacao TrackJud sem data permanece sem data."""
         payload = {**_payload_processo(), "movimentacoes": [{"nome": "Conclusao"}]}
         with respx.mock:
             respx.post(TRACKJUD_URL).mock(return_value=Response(200, json=payload))
@@ -660,4 +660,14 @@ class TestParseMovimentacaoDataAusente:
             processo = await provider.buscar_processo(NUMERO, TRIBUNAL)
 
         assert len(processo.movimentacoes) == 1
-        assert processo.movimentacoes[0].data_hora is not None
+        assert processo.movimentacoes[0].data_hora is None
+
+    @pytest.mark.asyncio
+    async def test_judit_movimentacao_data_invalida_retorna_none(self) -> None:
+        payload = _payload_processo()
+        payload["movimentacoes"] = [{"codigo": 99, "nome": "Data Invalida", "data_hora": "nao-iso"}]
+        with respx.mock:
+            respx.get(JUDIT_URL).mock(return_value=Response(200, json=payload))
+            processo = await JuditProvider(api_key=API_KEY).buscar_processo(NUMERO, TRIBUNAL)
+
+        assert processo.movimentacoes[0].data_hora is None

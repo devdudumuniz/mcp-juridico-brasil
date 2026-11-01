@@ -35,7 +35,7 @@ class Parte(BaseModel):
 class Movimentacao(BaseModel):
     codigo: int | None = None
     nome: str
-    data_hora: datetime
+    data_hora: datetime | None = None
     complementos: list[dict[str, Any]] = Field(default_factory=list)
 
 
