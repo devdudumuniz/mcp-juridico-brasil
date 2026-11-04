@@ -179,7 +179,6 @@ async def test_buscar_processo_data_ajuizamento_parsada() -> None:
     assert processo.data_ajuizamento.day == 15
 
 
-@pytest.mark.asyncio
 async def test_movimentacao_data_ausente_ou_invalida_nao_e_inventada() -> None:
     payload = _resp_processo_publico()
     movimentos = payload["hits"]["hits"][0]["_source"]["movimentos"]
@@ -195,7 +194,6 @@ async def test_movimentacao_data_ausente_ou_invalida_nao_e_inventada() -> None:
     assert processo.model_dump(mode="json")["movimentacoes"][0]["data_hora"] is None
 
 
-@pytest.mark.asyncio
 async def test_movimentacoes_ordenam_datas_validas_antes_de_invalidas_com_fuso() -> None:
     payload = _resp_processo_publico()
     payload["hits"]["hits"][0]["_source"]["movimentos"] = [

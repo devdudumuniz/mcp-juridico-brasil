@@ -662,7 +662,6 @@ class TestParseMovimentacaoDataAusente:
         assert len(processo.movimentacoes) == 1
         assert processo.movimentacoes[0].data_hora is None
 
-    @pytest.mark.asyncio
     async def test_judit_movimentacao_data_invalida_retorna_none(self) -> None:
         payload = _payload_processo()
         payload["movimentacoes"] = [{"codigo": 99, "nome": "Data Invalida", "data_hora": "nao-iso"}]

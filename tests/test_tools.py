@@ -345,7 +345,6 @@ async def test_calcular_prazo_sem_movimentacoes() -> None:
     assert "aviso" in resultado
 
 
-@pytest.mark.asyncio
 async def test_calcular_prazo_ultima_movimentacao_sem_data() -> None:
     """Data ausente nao pode gerar prazo a partir da data atual ou de movimento antigo."""
     from mcp_juridico_brasil.prazo.tools import calcular_proximo_prazo
@@ -364,7 +363,6 @@ async def test_calcular_prazo_ultima_movimentacao_sem_data() -> None:
     assert "data_final_iso" not in resultado
 
 
-@pytest.mark.asyncio
 async def test_calcular_prazo_data_explicita_com_movimento_sem_data() -> None:
     """Data informada pelo usuario continua permitindo o calculo sem consulta ao provider."""
     from mcp_juridico_brasil.prazo.tools import calcular_proximo_prazo
