@@ -314,6 +314,8 @@ async def test_listar_movimentacoes_ordenadas_decrescente() -> None:
     assert len(movs) == 2
     assert movs[0].nome == "Juntada de Peticao"
     assert movs[1].nome == "Distribuicao"
+    assert movs[0].data_hora is not None
+    assert movs[1].data_hora is not None
     assert movs[0].data_hora > movs[1].data_hora
 
 
