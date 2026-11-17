@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from time import monotonic
 from typing import Any
 
 import httpx
@@ -21,7 +22,7 @@ _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 def _is_retryable(exc: BaseException) -> bool:
     if isinstance(exc, httpx.HTTPStatusError):
         return exc.response.status_code in _RETRYABLE_STATUS
-    return isinstance(exc, (httpx.ConnectError, httpx.TimeoutException))
+    return isinstance(exc, httpx.ConnectError | httpx.TimeoutException)
 
 
 class HTTPClient:
@@ -40,7 +41,9 @@ class HTTPClient:
         self._headers = headers or {}
         self._timeout = timeout
         self._max_retries = max_retries
-        self._cache: TTLCache[str, Any] = TTLCache(maxsize=512, ttl=cache_ttl)
+        self._cache: TTLCache[str, Any, float] = TTLCache[str, Any, float](
+            maxsize=512, ttl=cache_ttl, timer=monotonic
+        )
         self._limiter = AsyncLimiter(rate_limit_per_second, 1.0)
         self._client: httpx.AsyncClient | None = None
 
