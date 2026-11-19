@@ -287,6 +287,9 @@ Este servidor faz par com o **MCP Fiscal Brasil**, que conecta IAs ao sistema fi
 
 ## Licença
 
+Para setup, verificação, build e smoke offline no Windows com caches fora do
+checkout, veja [Windows setup and recovery](docs/windows-recovery.md).
+
 MIT - veja [LICENSE](LICENSE) para detalhes.
 
 ---
